@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Multifuncional</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-color: #f4f7f6;
+            --panel-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --primary-color: #3182ce;
+            --primary-light: #ebf8ff;
+            --border-color: #e2e8f0;
+            --input-bg: #f7fafc;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-main);
+            font-size: 1.4rem;
+            margin-bottom: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .menu {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            background: var(--input-bg);
+            border-radius: 10px;
+            padding: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .menu-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 6px;
+        }
+
+        .menu-btn:hover {
+            color: var(--text-main);
+        }
+
+        .menu-btn.active {
+            color: var(--primary-color);
+            background: var(--panel-bg);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+            background: var(--panel-bg);
+        }
+
+        .result-box {
+            margin-top: 28px;
+            padding: 20px;
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .highlight {
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <h1>Calculadora Multifuncional</h1>
+
+        <div class="menu">
+            <button class="menu-btn active" onclick="switchTab('temp')">Temperatura</button>
+            <button class="menu-btn" onclick="switchTab('bmi')">IMC</button>
+            <button class="menu-btn" onclick="switchTab('calories')">Calorías</button>
+        </div>
+
+        <div id="temp" class="panel active">
+            <div class="input-group">
+                <label>Introduce el valor</label>
+                <input type="number" id="tempInput" placeholder="0" oninput="calculateTemp()">
+            </div>
+            <div class="input-group">
+                <label>Escala de origen</label>
+                <select id="tempScale" onchange="calculateTemp()">
+                    <option value="C">Celsius (°C)</option>
+                    <option value="F">Fahrenheit (°F)</option>
+                    <option value="K">Kelvin (K)</option>
+                </select>
+            </div>
+            <div class="result-box">
+                <div class="result-title">Resultados de conversión</div>
+                <div id="tempResult1" class="result-value">--</div>
+                <div id="tempResult2" class="result-value" style="margin-top: 5px;">--</div>
+            </div>
+        </div>
+
+        <div id="bmi" class="panel">
+            <div class="input-group">
+                <label>Peso (kg)</label>
+                <input type="number" id="bmiWeight" placeholder="Ej: 70" oninput="calculateBMI()">
+            </div>
+            <div class="input-group">
+                <label>Altura (cm)</label>
+                <input type="number" id="bmiHeight" placeholder="Ej: 175" oninput="calculateBMI()">
+            </div>
+            <div class="result-box">
+                <div class="result-title">Índice de Masa Corporal</div>
+                <div id="bmiValue" class="result-value">--</div>
+                <div id="bmiCategory" class="result-value highlight" style="font-size: 1.1rem; margin-top: 5px;">--</div>
+            </div>
+        </div>
+
+        <div id="calories" class="panel">
+            <div class="input-group">
+                <label>Selecciona el alimento</label>
+                <select id="foodItem" onchange="calculateCalories()">
+                    <option value="265">Pan blanco (White bread)</option>
+                    <option value="130">Arroz cocido (Cooked rice)</option>
+                    <option value="131">Pasta cocida (Cooked pasta)</option>
+                    <option value="165">Pechuga de pollo (Chicken breast)</option>
+                    <option value="155">Huevo (Egg)</option>
+                    <option value="61">Leche entera (Whole milk)</option>
+                    <option value="52">Manzana (Apple)</option>
+                    <option value="89">Plátano (Banana)</option>
+                    <option value="116">Lentejas cocidas (Cooked lentils)</option>
+                    <option value="392">Queso curado (Cured cheese)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Cantidad (gramos)</label>
+                <input type="number" id="foodQty" placeholder="Ej: 200" oninput="calculateCalories()">
+            </div>
+            <div class="result-box">
+                <div class="result-title">Energía Estimada</div>
+                <div id="calorieResult" class="result-value">-- <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">kcal</span></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Lógica para cambiar de pestaña
+        function switchTab(tabId) {
+            document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 1. Lógica del Convertidor de Temperatura
+        function calculateTemp() {
+            const val = parseFloat(document.getElementById('tempInput').value);
+            const scale = document.getElementById('tempScale').value;
+            const res1 = document.getElementById('tempResult1');
+            const res2 = document.getElementById('tempResult2');
+
+            if (isNaN(val)) {
+                res1.innerHTML = '--';
+                res2.innerHTML = '--';
+                return;
+            }
+
+            let c, f, k;
+
+            if (scale === 'C') {
+                c = val;
+                f = (c * 9/5) + 32;
+                k = c + 273.15;
+                res1.innerHTML = `${f.toFixed(2)} °F`;
+                res2.innerHTML = `${k.toFixed(2)} K`;
+            } else if (scale === 'F') {
+                f = val;
+                c = (f - 32) * 5/9;
+                k = c + 273.15;
+                res1.innerHTML = `${c.toFixed(2)} °C`;
+                res2.innerHTML = `${k.toFixed(2)} K`;
+            } else if (scale === 'K') {
+                k = val;
+                c = k - 273.15;
+                f = (c * 9/5) + 32;
+                res1.innerHTML = `${c.toFixed(2)} °C`;
+                res2.innerHTML = `${f.toFixed(2)} °F`;
+            }
+        }
+
+        // 2. Lógica de la Calculadora de IMC
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('bmiWeight').value);
+            const heightCm = parseFloat(document.getElementById('bmiHeight').value);
+            const valDisplay = document.getElementById('bmiValue');
+            const catDisplay = document.getElementById('bmiCategory');
+
+            if (isNaN(weight) || isNaN(heightCm) || heightCm <= 0 || weight <= 0) {
+                valDisplay.innerHTML = '--';
+                catDisplay.innerHTML = '--';
+                catDisplay.style.color = "var(--primary-color)";
+                return;
+            }
+
+            const heightM = heightCm / 100;
+            const bmi = weight / (heightM * heightM);
+            
+            valDisplay.innerHTML = bmi.toFixed(1);
+
+            let category = "";
+            let color = "";
+            
+            // Colores adaptados para fondo claro
+            if (bmi < 18.5) {
+                category = "Bajo peso";
+                color = "#3182ce"; // Azul
+            } else if (bmi >= 18.5 && bmi <= 24.9) {
+                category = "Normal";
+                color = "#38a169"; // Verde
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                category = "Sobrepeso";
+                color = "#dd6b20"; // Naranja
+            } else {
+                category = "Obesidad";
+                color = "#e53e3e"; // Rojo
+            }
+
+            catDisplay.innerHTML = category;
+            catDisplay.style.color = color;
+        }
+
+        // 3. Lógica del Estimador de Calorías
+        function calculateCalories() {
+            const kcalPer100g = parseFloat(document.getElementById('foodItem').value);
+            const qtyGrams = parseFloat(document.getElementById('foodQty').value);
+            const res = document.getElementById('calorieResult');
+
+            if (isNaN(qtyGrams) || qtyGrams <= 0) {
+                res.innerHTML = '-- <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">kcal</span>';
+                return;
+            }
+
+            const totalCalories = (qtyGrams / 100) * kcalPer100g;
+            res.innerHTML = `${totalCalories.toFixed(0)} <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">kcal</span>`;
+        }
+    </script>
+</body>
+</html>
